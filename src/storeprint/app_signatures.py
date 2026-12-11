@@ -1,7 +1,8 @@
 """Signatures for common Shopify apps and storefront tools.
 
 Each app is recognised by hosts or code its storefront script loads. A pattern is a regular expression searched in
-the page HTML (``where='body'``), the response headers or the cookie names. Patterns are host names or global
+the page HTML (``where='body'``), the addresses of the scripts it loads (``where='script'``), the response headers or
+the cookie names. Patterns are host names or global
 variables, not free text, so they don't match a store that merely mentions the product.
 
 This list is a starting point, not a catalogue. To add an app, add an ``AppSignature``; to use your own list, pass
@@ -14,6 +15,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Pattern, Tuple
 
+from .community_signatures import COMMUNITY_APPS
+
 
 @dataclass(frozen=True)
 class AppSignature:
@@ -21,7 +24,7 @@ class AppSignature:
     name: str
     category: str
     patterns: Tuple[str, ...]
-    where: str = 'body'                 # body, header or cookie
+    where: str = 'body'                 # body, script, header or cookie
     compiled: Tuple[Pattern, ...] = field(default=(), compare=False, repr=False)
 
     def __post_init__(self):
@@ -32,7 +35,7 @@ def _s(slug, name, category, *patterns, where='body'):
     return AppSignature(slug, name, category, tuple(patterns), where)
 
 
-APP_SIGNATURES: Tuple[AppSignature, ...] = (
+CORE_SIGNATURES: Tuple[AppSignature, ...] = (
     # Reviews
     _s('judge-me', 'Judge.me', 'reviews', r'cdn\.judge\.me', r'judge\.me/'),
     _s('yotpo', 'Yotpo', 'reviews', r'staticw2\.yotpo\.com', r'cdn-widgetsrepository\.yotpo\.com'),
@@ -77,3 +80,6 @@ APP_SIGNATURES: Tuple[AppSignature, ...] = (
     _s('clarity', 'Microsoft Clarity', 'analytics', r'clarity\.ms/tag'),
     _s('lucky-orange', 'Lucky Orange', 'analytics', r'luckyorange\.(?:com|net)'),
 )
+
+APP_SIGNATURES: Tuple[AppSignature, ...] = CORE_SIGNATURES + tuple(
+    _s(slug, name, category, *patterns, where='script') for slug, name, category, patterns in COMMUNITY_APPS)

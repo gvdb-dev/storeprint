@@ -10,6 +10,7 @@ import re
 from typing import Any, Optional
 
 from ..models import DetectorResult, FingerprintCategory, register_detector
+from ..theme_store import THEME_STORE_NAMES
 
 _THEME_OBJ_RE = re.compile(r'Shopify\.theme\s*=\s*(\{.*?\})\s*;', re.DOTALL)
 # Field-by-field fallbacks for when the object is not strict JSON.
@@ -35,8 +36,8 @@ def _int_or_none(v: Any) -> Optional[int]:
 
 def _negative(reason: str) -> DetectorResult:
     return DetectorResult('none', FingerprintCategory.THEME, 0.30, [reason],
-                          {'name': None, 'schema_name': None, 'theme_store_id': None, 'theme_id': None,
-                           'role': None})
+                          {'name': None, 'schema_name': None, 'theme_store_id': None, 'theme_store_name': None,
+                           'theme_id': None, 'role': None})
 
 
 def parse_shopify_theme(html: str) -> Optional[dict]:
@@ -87,4 +88,5 @@ class ShopifyThemeDetector:
         signals = ['parsed Shopify.theme global']
         if t['theme_store_id'] is not None:
             signals.append(f"theme_store_id={t['theme_store_id']}")
-        return DetectorResult(provider, self.category, 0.92 if t['name'] else 0.75, signals, dict(t))
+        meta = {**t, 'theme_store_name': THEME_STORE_NAMES.get(t['theme_store_id'])}
+        return DetectorResult(provider, self.category, 0.92 if t['name'] else 0.75, signals, meta)

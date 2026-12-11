@@ -4,5 +4,10 @@ Copyright 2026 gvdb (https://gvdb.dev)
 This product includes software developed by gvdb.
 Source: https://github.com/gvdb-dev/storeprint
 
+The app list in src/storeprint/community_signatures.py and the theme list in
+src/storeprint/theme_store.py are adapted from Shopify App Detector,
+Copyright 2021 Fera Commerce Inc, Apache License 2.0.
+Source: https://github.com/feracommerce/shopify_app_detector
+
 If you redistribute this software or a work derived from it, keep this NOTICE
 file with it, as section 4(d) of the Apache License 2.0 requires.

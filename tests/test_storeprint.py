@@ -156,3 +156,27 @@ def test_email_headers():
     }))
     assert r.detections and r.detections[0].provider == 'klaviyo'
     assert r.subject == 'Store <hi@store.com>'
+
+
+def test_community_signatures_match_script_addresses_only():
+    ctx = {'base_url': 'https://s.com', 'body': """<script>var urls = ["https:\\/\\/cdn.example-cdn.io\\/sdks\\/pushowl-shopify.js?shop=s.myshopify.com"];</script>
+        <script src="//scripttags.justuno.com/a.js"></script><p>We compared affiliatly.com and embed.tawk.to</p>"""}
+    out = detect_apps(ctx)
+    assert [a['slug'] for a in out['apps']] == ['just-uno', 'pushowl']     # names in the text are not apps
+    assert out['unresolved'] == []
+
+
+def test_community_signatures_do_not_match_inside_a_longer_name():
+    ctx = {'base_url': 'https://s.com', 'body': '<script src="https://cdn.other.com/mywheelio.js"></script>'}
+    assert detect_apps(ctx)['apps'] == []
+
+
+def test_signature_slugs_are_unique():
+    from storeprint.app_signatures import APP_SIGNATURES
+    slugs = [s.slug for s in APP_SIGNATURES]
+    assert len(slugs) == len(set(slugs)) and len(slugs) > 250
+
+
+def test_theme_store_name():
+    r = run(shopify_handler, 'https://examplestore.com')
+    assert r.by_category(C.THEME)[0].metadata['theme_store_name'] == 'Dawn'

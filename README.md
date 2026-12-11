@@ -3,7 +3,7 @@
 Find out what an online store runs on, from its URL: the ecommerce platform, the Shopify theme and installed apps, payment methods (including buy-now-pay-later), bot protection, the store's social accounts and its currency. Also identifies which email service sent a marketing email, from its headers.
 
 ```bash
-pip install storeprint
+pip install git+https://github.com/gvdb-dev/storeprint
 storeprint example-store.com
 ```
 
@@ -39,8 +39,8 @@ Beta. The detectors have been used in production against live stores; the packag
 | Category | Detects |
 | --- | --- |
 | Platform | Shopify, WooCommerce, BigCommerce, Magento, Squarespace, Wix, Shopware, PrestaShop, Salesforce Commerce Cloud. For Shopify and WooCommerce it also says whether the public product endpoints (`/products.json`, the WooCommerce Store API) are open |
-| Shopify theme | The live theme's name, the Theme Store theme it was built from (e.g. Dawn, even after renaming), its Theme Store id and role |
-| Apps | Reviews, email and SMS, subscriptions, loyalty, chat, search, upsell, page builders, translation, analytics and ad pixels (see `app_signatures.py`), plus every unrecognised third-party host the page loads |
+| Shopify theme | The live theme's name, the Theme Store theme it was built from (e.g. Dawn, even after renaming), its Theme Store id, the Theme Store name for that id where known, and role |
+| Apps | Reviews, email and SMS, subscriptions, loyalty, chat, search, upsell, page builders, translation, analytics and ad pixels (about 280 signatures), plus every unrecognised third-party host the page loads |
 | Payments | Card networks, wallets (Shop Pay, Apple Pay, Google Pay, PayPal, Amazon Pay), buy-now-pay-later (Afterpay/Clearpay, Klarna, Affirm, Zip, Sezzle, Laybuy, humm, Splitit, Shop Pay Installments), crypto. On Shopify it also checks one product page, where buy-now-pay-later widgets usually live |
 | Bot protection | Cloudflare, Akamai, Fastly, CloudFront and AWS WAF, PerimeterX, DataDome, Kasada, Shape/F5, Imperva, reCAPTCHA, hCaptcha, Queue-it, Shopify's own checks |
 | Social | One account per platform: Instagram, Facebook, TikTok, YouTube, X, Pinterest, LinkedIn and more. Share buttons and bare platform links are ignored |
@@ -69,6 +69,8 @@ detect_apps({'body': html, 'base_url': 'https://store.com'}, signatures=mine)
 
 Pull requests that add signatures are welcome. A good signature is a script host or a JavaScript global that only that app uses, with a test that shows it matching.
 
+`app_signatures.py` holds a short hand-checked list. `community_signatures.py` holds about 245 more, adapted from [Shopify App Detector](https://github.com/feracommerce/shopify_app_detector) by Fera Commerce and its contributors (Apache 2.0). Much of that list dates from 2018 and 2019, so expect some of its apps to have changed or closed. For the short list only, pass `signatures=CORE_SIGNATURES`.
+
 ## Your own HTTP client
 
 `fingerprint(url, client=...)` takes anything with an async `get()` that returns an httpx-style response, so you can add your own proxies, retries, caching or rate limits. By default it uses httpx and identifies itself as `storeprint/<version>`.
@@ -88,4 +90,4 @@ The tests use built-in sample pages and a fake HTTP client, so they make no netw
 
 ## License
 
-Apache 2.0. If you redistribute this or build on it, keep the [NOTICE](NOTICE) file with it.
+Apache 2.0. If you redistribute this or build on it, keep the [NOTICE](NOTICE) file with it. The longer app list and the theme list come from [Shopify App Detector](https://github.com/feracommerce/shopify_app_detector), Copyright 2021 Fera Commerce Inc, also Apache 2.0.

@@ -5,6 +5,7 @@ the page loads that no signature claims are listed in ``metadata['unresolved']``
 """
 from __future__ import annotations
 
+import json
 import re
 from typing import Any, Iterable, Optional
 from urllib.parse import urlparse
@@ -21,7 +22,28 @@ _BENIGN_HOSTS = (
 # links are left out, so links to the store's social accounts or blog are not reported as apps.
 _LOADED_RE = re.compile(r'(?<![-\w])src\s*=\s*["\']([^"\']+)["\']|<link\b[^>]*?\bhref\s*=\s*["\']([^"\']+)["\']',
                         re.IGNORECASE)
+# Shopify loads most apps from a script that holds their addresses: var urls = ["https:\/\/cdn.app.com\/a.js", ...];
+_ASYNC_URLS_RE = re.compile(r'\bvar\s+urls\s*=\s*(\[[^\]]*\])')
+_SCRIPT_SRC_RE = re.compile(r'<script\b[^>]*?(?<![-\w])src\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 MAX_UNRESOLVED = 50
+
+
+def script_urls(html: str) -> list[str]:
+    """Addresses of the scripts a page loads: its script tags, then the list Shopify loads apps from."""
+    urls = _SCRIPT_SRC_RE.findall(html or '')
+    for m in _ASYNC_URLS_RE.finditer(html or ''):
+        try:
+            urls += [u for u in json.loads(m.group(1)) if isinstance(u, str)]
+        except ValueError:
+            continue
+    return urls
+
+
+def _host(url: str) -> str:
+    try:
+        return urlparse('https:' + url if url.startswith('//') else url).netloc.lower().removeprefix('www.')
+    except ValueError:
+        return ''
 
 
 def external_hosts(html: str, first_party: str = '') -> list[str]:
@@ -44,6 +66,8 @@ def external_hosts(html: str, first_party: str = '') -> list[str]:
 
 
 def _haystack(ctx: dict, where: str) -> str:
+    if where == 'script':
+        return '\n'.join(script_urls(ctx.get('body') or ''))
     if where == 'header':
         return ' '.join(f'{k}: {v}' for k, v in (ctx.get('headers') or {}).items())
     if where == 'cookie':
@@ -53,9 +77,11 @@ def _haystack(ctx: dict, where: str) -> str:
 
 def detect_apps(ctx: dict, signatures: Optional[Iterable[AppSignature]] = None) -> dict:
     """{'apps': [{slug, name, category, signals}], 'unresolved': [host, ...]} for one page."""
-    found, claimed = {}, set()
+    found, claimed, hays = {}, set(), {}
     for sig in signatures if signatures is not None else APP_SIGNATURES:
-        hay = _haystack(ctx, sig.where)
+        if sig.where not in hays:
+            hays[sig.where] = _haystack(ctx, sig.where)
+        hay = hays[sig.where]
         for rx in sig.compiled:
             m = rx.search(hay)
             if not m:
@@ -63,7 +89,11 @@ def detect_apps(ctx: dict, signatures: Optional[Iterable[AppSignature]] = None) 
             app = found.setdefault(sig.slug, {'slug': sig.slug, 'name': sig.name, 'category': sig.category,
                                               'signals': []})
             app['signals'].append(f'{sig.where}: {rx.pattern}')
-            claimed.add(m.group(0).lower())
+            if sig.where == 'script':        # the pattern may be a file name, so claim the host that served it
+                line = hay[hay.rfind('\n', 0, m.start()) + 1:].split('\n', 1)[0]
+                claimed.add(_host(line) or m.group(0).lower())
+            else:
+                claimed.add(m.group(0).lower())
     apps = sorted(found.values(), key=lambda a: a['slug'])
     first_party = urlparse(ctx.get('base_url') or '').netloc.lower().removeprefix('www.')
     unresolved = [h for h in external_hosts(ctx.get('body') or '', first_party)
