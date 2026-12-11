@@ -15,7 +15,7 @@ dependencies = ["httpx>=0.25"]
 keywords = [
     "shopify", "shopify-theme-detector", "shopify-app-detector", "ecommerce", "store-detector",
     "technology-detection", "fingerprinting", "woocommerce", "bigcommerce", "magento", "bnpl",
-    "competitor-research", "tech-stack", "cloudflare", "web-scraping",
+    "competitor-research", "mcp", "mcp-server", "langchain", "agent-tools", "tech-stack", "cloudflare", "web-scraping",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -27,10 +27,13 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+mcp = ["mcp>=1.10"]
+langchain = ["langchain-core>=0.3"]
+test = ["pytest>=8", "mcp>=1.10", "langchain-core>=0.3"]
 
 [project.scripts]
 storeprint = "storeprint.cli:main"
+storeprint-mcp = "storeprint.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/gvdb-dev/storeprint"

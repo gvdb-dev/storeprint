@@ -55,6 +55,38 @@ Every detection comes with a confidence from 0 to 1 and the list of signals that
 - **Unknown apps are reported, not guessed.** Any third-party host the page loads that no signature claims is listed under `unresolved`. That list is also the quickest way to find apps worth adding.
 - **One fetch, a few small probes.** The home page is fetched once. A few detectors then make small requests to the same site (such as `/cart.js`, `/products.json?limit=1` or `/meta.json`). Nothing is sent to any other site.
 
+## For AI agents
+
+The same checks work as tools for an agent, over [MCP](https://modelcontextprotocol.io) or LangChain. No key or account is needed.
+
+| Tool | What it returns |
+| --- | --- |
+| `fingerprint_store(url, only=None)` | The full report for one store, or only some parts, such as `["theme", "apps"]` |
+| `detect_email_provider(headers)` | Which email service sent a message, from its raw headers |
+
+**Claude Desktop:** add this to `claude_desktop_config.json`. **Cursor:** add it to `~/.cursor/mcp.json`. It uses [uv](https://docs.astral.sh/uv/).
+
+```json
+{
+  "mcpServers": {
+    "storeprint": {
+      "command": "uvx",
+      "args": ["--from", "storeprint[mcp] @ git+https://github.com/gvdb-dev/storeprint", "storeprint-mcp"]
+    }
+  }
+}
+```
+
+**LangChain:** install `"storeprint[langchain] @ git+https://github.com/gvdb-dev/storeprint"`, then:
+
+```python
+from storeprint.langchain_tools import get_tools
+
+tools = get_tools()
+```
+
+An agent may pick up an address from a web page or an email, so these tools fetch public websites only. Local and private network addresses are refused, also when a public site redirects to one. If a store answers with an error or challenge page, the report says so, so that the agent does not read missing results as facts.
+
 ## Add your own app signatures
 
 ```python
@@ -77,7 +109,7 @@ Pull requests that add signatures are welcome. A good signature is a script host
 
 ## Be a good citizen
 
-Fetch only what you need, at a polite rate, and follow the site's terms. This tool reads what any browser receives from a public storefront; it does not log in, submit forms or get around access controls.
+Fetch only what you need, at a polite rate, and follow the site's terms. That goes for agents too: point them at the stores you care about, not at a list of thousands. This tool reads what any browser receives from a public storefront; it does not log in, submit forms or get around access controls.
 
 ## Development
 
