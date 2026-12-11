@@ -564,7 +564,7 @@ class SalesforceCCDetector:
         if "x-dw-request-base-id" in headers:
             signals.append("x-dw-request-base-id header"); score += 0.4
 
-        # DNS CNAME fallback — catches SFCC sites behind CDN bot protection
+        # DNS CNAME fallback: catches SFCC sites behind CDN bot protection
         # where the HTML body is a challenge page with no Demandware signals
         if score < 0.3:
             from urllib.parse import urlparse

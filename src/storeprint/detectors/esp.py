@@ -584,7 +584,7 @@ class ActiveCampaignDetector:
 
 @register_detector(FingerprintCategory.ESP)
 class ShopifyEmailDetector:
-    """Shopify Email — native ESP built into Shopify."""
+    """Shopify Email: native ESP built into Shopify."""
     category = FingerprintCategory.ESP
     provider = "shopify_email"
 

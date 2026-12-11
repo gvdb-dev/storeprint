@@ -3,7 +3,7 @@
 A finite, version-controlled list. Each provider declares the substrings that,
 when found in storefront HTML, indicate it is in use:
   - script_signals: lowercased substrings sought anywhere in the HTML body
-    (script src / custom-element tags). High-confidence — URLs don't false-
+    (script src / custom-element tags). High-confidence, URLs don't false-
     positive on prose.
   - icon_aliases: lowercased aliases matched only inside a payment-icon
     context (alt / aria-label / title attributes, icon-<name> tokens).
@@ -64,7 +64,7 @@ PAYMENT_PROVIDERS: tuple[PaymentProvider, ...] = (
     PaymentProvider(
         # "shop pay installments" is a deliberate prose/widget-text match:
         # Shop Pay Installments is Shopify-native with no dedicated CDN URL, so
-        # the rendered widget text is the pragmatic signal — lower precision
+        # the rendered widget text is the pragmatic signal, lower precision
         # than the URL/element signals on every other entry.
         "shop_pay_installments", "bnpl", "Shop Pay Installments",
         script_signals=("shop pay installments", "shopify.com/installments"),
@@ -124,7 +124,7 @@ PAYMENT_PROVIDERS: tuple[PaymentProvider, ...] = (
         "crypto_com_pay", "crypto", "Crypto.com Pay",
         script_signals=("crypto.com/pay", "pay.crypto.com"),
         icon_aliases=("crypto.com pay",)),
-    # COD and bank transfer have no script/icon CDN footprint — they surface
+    # COD and bank transfer have no script/icon CDN footprint, they surface
     # only at checkout. The footer payment-icon alt text is the one weak
     # signal, so recall here is low; treat a hit as confirmation, not a miss
     # as absence.

@@ -37,7 +37,7 @@ class CloudflareDetector:
         signals, score = [], 0.0
         has_bot_management = False
 
-        # Headers — cf-ray is the definitive Cloudflare signal
+        # Headers: cf-ray is the definitive Cloudflare signal
         if "cf-ray" in headers:
             signals.append("cf-ray header"); score += 0.5
         if "cf-cache-status" in headers:
@@ -58,7 +58,7 @@ class CloudflareDetector:
         if "__cflb" in cookies:
             signals.append("__cflb cookie (load balancer)"); score += 0.1
 
-        # HTML — challenge page markers
+        # HTML: challenge page markers
         if "/cdn-cgi/" in body:
             signals.append("/cdn-cgi/ path in html"); score += 0.1
         if "cf-browser-verification" in body or "cf_chl_opt" in body:
@@ -251,7 +251,7 @@ class PerimeterXDetector:
         headers = ctx["headers"]
         signals, score = [], 0.0
 
-        # Cookies — _px* cookies are the telltale
+        # Cookies: _px* cookies are the telltale
         px_cookies = [k for k in cookies if k.startswith("_px")]
         if px_cookies:
             signals.append(f"_px* cookies: {', '.join(px_cookies[:3])}"); score += 0.5
@@ -391,7 +391,7 @@ class ShapeF5Detector:
         if any("shape" in k.lower() for k in cookies):
             signals.append("shape-related cookie"); score += 0.2
 
-        # JS — Shape injects obfuscated scripts
+        # JS: Shape injects obfuscated scripts
         if "bm-telemetry" in body:
             signals.append("bm-telemetry script (F5)"); score += 0.3
         if "f5_cspm" in body:
@@ -431,7 +431,7 @@ class IncapsulaImpervaDetector:
         if "x-cdn" in headers and "imperva" in headers.get("x-cdn", "").lower():
             signals.append("x-cdn: imperva"); score += 0.3
 
-        # Cookies — visid_incap_ and incap_ses_ are definitive
+        # Cookies: visid_incap_ and incap_ses_ are definitive
         incap_cookies = [k for k in cookies if "incap" in k.lower() or "visid_incap" in k.lower()]
         if incap_cookies:
             signals.append(f"incapsula cookies: {', '.join(incap_cookies[:3])}"); score += 0.5
@@ -567,7 +567,7 @@ class ShopifyBotProtectionDetector:
         has_checkpoint = False
         has_third_party = False
 
-        # Shopify Bot Protection (native) — checkpoint challenge
+        # Shopify Bot Protection (native): checkpoint challenge
         if "x-shopify-bot-protection" in headers:
             signals.append("x-shopify-bot-protection header"); score += 0.4
             has_checkpoint = True
@@ -587,7 +587,7 @@ class ShopifyBotProtectionDetector:
             signals.append("retry-after header (rate limited)"); score += 0.2
             has_checkpoint = True
 
-        # Third-party Shopify apps — common bot protection apps
+        # Third-party Shopify apps: common bot protection apps
         # NoFraud
         if "nofraud" in body.lower():
             signals.append("NoFraud app detected"); score += 0.1

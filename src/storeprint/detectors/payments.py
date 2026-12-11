@@ -33,7 +33,7 @@ _NEGATIVE_CONFIDENCE = 0.30
 # payment-icon-name token (payment-icons/visa, payment-icon-amex), or an
 # inline-SVG <title> element's text. Shopify renders footer payment icons as
 # <svg><title>Visa</title>…</svg> (no alt attribute), so the <title> element
-# must be read directly. A bare `icon-<x>` is deliberately NOT matched —
+# must be read directly. A bare `icon-<x>` is deliberately NOT matched,
 # generic UI icon classes like `icon-discover-more` would false-positive on
 # card-network aliases; UI-icon <title> text ("icon-search", "account") is
 # harmless because no payment-provider alias collides with it.
@@ -55,7 +55,7 @@ def _icon_tokens(html: str) -> set[str]:
     return tokens
 
 
-# Image-URL-bearing attributes. srcset holds "url1 1x, url2 2x" — each URL is
+# Image-URL-bearing attributes. srcset holds "url1 1x, url2 2x", each URL is
 # split out and tested independently.
 _IMG_URL_ATTR_RE = re.compile(
     r'(?:src|data-src|srcset)\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE
@@ -72,7 +72,7 @@ def _filename_stem(url: str) -> str:
 
 def _image_filename_providers(html: str) -> dict[str, str]:
     """Provider id -> matched image basename, for payment badges rendered as
-    <img src=".../afterpay.png"> with empty/absent alt text — which the
+    <img src=".../afterpay.png"> with empty/absent alt text, which the
     alt/title/path tokens in _icon_tokens never inspect.
 
     Match rule is EXACT equality of the normalised filename stem to a known
@@ -148,7 +148,7 @@ def scan_payment_signals(html: str) -> dict[str, list[str]]:
 def merge_found(
     a: dict[str, list[str]], b: dict[str, list[str]]
 ) -> dict[str, list[str]]:
-    """Union two scan results — signals per provider are concatenated, deduped."""
+    """Union two scan results: signals per provider are concatenated, deduped."""
     out: dict[str, list[str]] = {k: list(v) for k, v in a.items()}
     for pid, signals in b.items():
         existing = out.setdefault(pid, [])

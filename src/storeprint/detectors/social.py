@@ -42,7 +42,7 @@ def extract_handle(platform_id: str, url: str) -> str | None:
     """Pull a human-readable account handle from a social URL path.
 
     Returns None when the URL identifies a real account but carries no vanity
-    handle — facebook.com/profile.php?id=N (numeric-id page) or
+    handle, facebook.com/profile.php?id=N (numeric-id page) or
     youtube.com/channel/UC... (opaque channel id). parse_social_accounts still
     keeps such accounts; they just render as the bare platform name.
     """
@@ -53,7 +53,7 @@ def extract_handle(platform_id: str, url: str) -> str | None:
     seg = parts[0]
 
     if platform_id == "facebook":
-        # /profile.php?id=N — numeric-id page, no vanity handle.
+        # /profile.php?id=N: numeric-id page, no vanity handle.
         if seg.lower() == "profile.php":
             return None
         return seg.lstrip("@") or None
