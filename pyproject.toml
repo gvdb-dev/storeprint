@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "storeprint"
-version = "0.1.0"
+version = "0.1.1"
 description = "Find out what an online store runs on: platform, Shopify theme and apps, payment methods and buy-now-pay-later, bot protection, social accounts and currency."
 readme = "README.md"
 license = "Apache-2.0"
