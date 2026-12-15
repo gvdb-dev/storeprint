@@ -120,6 +120,10 @@ pytest
 
 The tests use built-in sample pages and a fake HTTP client, so they make no network requests.
 
+## Also from gvdb
+
+To read a store's products once you know what it runs on (prices, variants, barcodes, ratings), see [storeshelf](https://github.com/gvdb-dev/storeshelf).
+
 ## License
 
 Apache 2.0. If you redistribute this or build on it, keep the [NOTICE](NOTICE) file with it. The longer app list and the theme list come from [Shopify App Detector](https://github.com/feracommerce/shopify_app_detector), Copyright 2021 Fera Commerce Inc, also Apache 2.0.
