@@ -1,9 +1,11 @@
 # storeprint
 
+[![PyPI](https://img.shields.io/pypi/v/storeprint)](https://pypi.org/project/storeprint/)
+
 Find out what an online store runs on, from its URL: the ecommerce platform, the Shopify theme and installed apps, payment methods (including buy-now-pay-later), bot protection, the store's social accounts and its currency. Also identifies which email service sent a marketing email, from its headers.
 
 ```bash
-pip install git+https://github.com/gvdb-dev/storeprint
+pip install storeprint
 storeprint example-store.com
 ```
 
@@ -71,13 +73,13 @@ The same checks work as tools for an agent, over [MCP](https://modelcontextproto
   "mcpServers": {
     "storeprint": {
       "command": "uvx",
-      "args": ["--from", "storeprint[mcp] @ git+https://github.com/gvdb-dev/storeprint", "storeprint-mcp"]
+      "args": ["--from", "storeprint[mcp]", "storeprint-mcp"]
     }
   }
 }
 ```
 
-**LangChain:** install `"storeprint[langchain] @ git+https://github.com/gvdb-dev/storeprint"`, then:
+**LangChain:** install `storeprint[langchain]`, then:
 
 ```python
 from storeprint.langchain_tools import get_tools
