@@ -6,7 +6,7 @@
     report = asyncio.run(fingerprint('https://example-store.com'))
     print(report.platform, report.as_dict())
 """
-__version__ = '0.1.1'
+__version__ = '0.1.2'
 
 from .engine import detect_currency, fingerprint, fingerprint_email  # noqa: E402
 from .models import Currency, DetectorResult, FingerprintCategory, Report  # noqa: E402
